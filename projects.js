@@ -400,21 +400,15 @@ var titleMenu = [
 	{ name: "FEATURE", link: "404.html" }   // for now
 ];
 
-// The news page (news/index.html), newest first. Each one can have:
-//
-//   title, date and text (lines of writing; [words](address) makes a link)
-//   image   a picture, from public/asset/ like the covers
-//   video   or a video (with from: the second to start at)
-//   link    makes the title clickable
-//   wide    makes it twice as wide (four normal ones fit across)
-//
-//	{ title: "Something new", date: "1/1/2027", wide: true,
-//	  image: "images/news/something.png", text: ["What happened."] }
-var news = [
-];
+// The news page (news/). Its articles are in news/news.json, and news.js explains
+// what they can have. It shows the last NEWS_DAYS days, NEWS_PER_PAGE at a time.
+var NEWS_DAYS = 14;
+var NEWS_PER_PAGE = 3;
+var MOST_NEWS = 99;
 
 // The pages that open inside the menu, like the credits pages further down: a
-// list of pages, each with lists. A list can have everything news can.
+// list of pages, each with lists. A list can have a title, date, text, link, wide,
+// and an image or video (from public/asset/ like the covers).
 var sections = {
 };
 

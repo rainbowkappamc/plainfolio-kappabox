@@ -207,39 +207,14 @@
 
 	// ------------------------------------------------------------------ menu
 
-	var MOST_BADGES = 3;
-
-	function isRecent(day) {
-		var age = day && Date.now() - new Date(day[0], day[1] - 1, day[2]);
-		return !!day && age >= 0 && age < BADGE_DAYS * 24 * 60 * 60 * 1000;
-	}
-
-	function badgesOf(project) {
-		var badges = [];
-		if (isRecent(project.added)) badges.push("NEW");
-		if (isRecent(project.updated)) badges.push("UPDATED");
-		return badges.concat(project.badges || []).slice(0, MOST_BADGES);
-	}
-
 	projects.forEach(function (project, i) {
 		var cover = document.createElement("button");
 		cover.type = "button";
 		cover.className = "cover";
 		cover.setAttribute("aria-label", project.title);
 		cover.style.backgroundImage = "url(" + MEDIA + project.cover + ")";
-		var badges = badgesOf(project), holder;
-		if (badges.length) {
-			holder = document.createElement("span");
-			holder.className = "badges";
-			badges.forEach(function (name) {
-				var badge = document.createElement("span");
-				badge.className = name == "UPDATED" ? "badge updated" : "badge";
-				badge.textContent = name;
-				holder.appendChild(badge);
-			});
-			cover.appendChild(holder);
-			cover.setAttribute("aria-label", project.title + ", " + badges.join(", ").toLowerCase());
-		}
+		var badges = addBadges(cover, project);
+		if (badges.length) cover.setAttribute("aria-label", project.title + ", " + badges.join(", ").toLowerCase());
 		cover.onclick = function () {
 			if (i == current) openProject(); else go(i);
 		};
@@ -397,20 +372,6 @@
 		var now = new Date(), years = now.getFullYear() - birthday[0];
 		var month = now.getMonth() + 1, had = month > birthday[1] || (month == birthday[1] && now.getDate() >= birthday[2]);
 		return had ? years : years - 1;
-	}
-
-	// Adds text to el, turning [words](address) into links.
-	function write(el, text) {
-		text.split(/(\[[^\]]+\]\([^)]+\))/).forEach(function (bit) {
-			var link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(bit), a;
-			if (!link) return el.appendChild(document.createTextNode(bit));
-			a = document.createElement("a");
-			a.textContent = link[1];
-			a.href = link[2];
-			a.target = "_blank";
-			a.rel = "noopener";
-			el.appendChild(a);
-		});
 	}
 
 	// One project on the versions page

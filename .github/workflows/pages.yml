@@ -1,5 +1,11 @@
 # Publishes the site to GitHub Pages on every push, and puts the current date in
 # updated.txt on the way (only on the published site, so it adds no commits).
+#
+# It also runs four times a day to get new YouTube videos and Twitch streams for the
+# news page (tools/youtube.js, tools/twitch.js), and with a key for X, new posts once
+# a day (tools/x-posts.js).
+# GitHub stops the timed runs after 60 days without a push. The Actions tab has a
+# button to turn them back on.
 # Needs Settings > Pages > Source set to "GitHub Actions".
 name: Publish site
 
@@ -7,6 +13,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 17 * * *'           # YouTube, Twitch and X
+    - cron: '23 5,11,23 * * *'      # without X, since that charges
 
 permissions:
   contents: read
@@ -26,7 +35,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Write the date
-        run: TZ=America/Chicago date +"%-m/%-d/%Y %-I:%M %p %Z" > updated.txt
+        run: TZ=America/Chicago date -d "@$(git log -1 --format=%ct)" +"%-m/%-d/%Y %-I:%M %p %Z" > updated.txt
+      - name: Get videos from YouTube
+        continue-on-error: true
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          SITE: https://play.kappabox.live/
+        run: node tools/youtube.js news/news.json news/youtube.json
+      - name: Get streams from Twitch
+        continue-on-error: true
+        env:
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          SITE: https://play.kappabox.live/
+        run: node tools/twitch.js news/news.json news/twitch.json
+      - name: Get posts from X
+        continue-on-error: true
+        if: vars.X_HANDLE != ''
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          X_HANDLE: ${{ vars.X_HANDLE }}
+          SITE: https://play.kappabox.live/
+        run: node tools/x-posts.js news/x.json ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '23 17 * * *') && 'new' || 'saved' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

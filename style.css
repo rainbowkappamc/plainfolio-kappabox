@@ -123,6 +123,7 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 .badges { position: absolute; top: calc(var(--u) * 3); left: calc(var(--u) * 3); right: calc(var(--u) * 3); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: calc(var(--u) * 3); }
 .badge { padding: 0 calc(var(--u) * 9); border: calc(var(--u) * 2) solid #000; border-radius: calc(var(--u) * 7); background: #fff; color: #000; font-size: calc(var(--u) * 18); line-height: calc(var(--u) * 24); white-space: nowrap; transition: font-size .3s cubic-bezier(.2, .8, .3, 1), line-height .3s cubic-bezier(.2, .8, .3, 1), padding .3s cubic-bezier(.2, .8, .3, 1); }
 .badge.updated { background: var(--blue); }
+.badge.live { background: #d80000; color: #fff; }
 .cover.on .badges { top: calc(var(--u) * 5); left: calc(var(--u) * 5); right: calc(var(--u) * 5); gap: calc(var(--u) * 5); }
 .cover.on .badge { padding: 0 calc(var(--u) * 15); border-radius: calc(var(--u) * 11); font-size: calc(var(--u) * 30); line-height: calc(var(--u) * 40); }
 
@@ -189,6 +190,49 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 .sheet .lists { outline: 0; }
 .sheet .list p + p { margin-top: calc(var(--u) * 14); }
 
+/* ----------------------------------------------- news page (news/, news.js) */
+
+.board { --card: linear-gradient(100deg, #7ca5f8, #a4c2f9); }
+.board #title_button { color: #fff; text-decoration: none; }
+#heading { position: absolute; left: calc(var(--u) * 330); right: calc(var(--u) * 330); top: calc(var(--u) * 26); margin: 0; font-weight: 400; font-size: calc(var(--u) * 112); line-height: 1.1; text-align: center; }
+#news { position: absolute; left: 0; right: 0; top: calc(var(--u) * 175); bottom: calc(var(--u) * 135); overflow: hidden; }
+.rows { position: absolute; inset: 0; padding-top: calc(var(--u) * 30); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 44); transition: transform .6s cubic-bezier(.5, 0, .2, 1); }
+.rows.left { transform: translateX(-100%); }
+.rows.right { transform: translateX(100%); }
+.rows .none { color: #a9a9a9; font-size: calc(var(--u) * 32); }
+
+/* One article: the picture and the words are one link */
+.article { flex: none; display: flex; gap: calc(var(--u) * 49); height: calc(var(--u) * 207); width: calc(var(--u) * 1248); color: #000; text-decoration: none; outline: 0; }
+.article.personal { --card: linear-gradient(100deg, #f87c7c, #f9a4a4); }
+.thumb, .words { position: relative; border-radius: calc(var(--u) * 14); background: var(--card); overflow: hidden; transition: box-shadow .15s, filter .15s; }
+.thumb { flex: none; width: calc(var(--u) * 291); padding: calc(var(--u) * 13); }
+.thumb img, .thumb video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.words { flex: 1; min-width: 0; padding: calc(var(--u) * 10) calc(var(--u) * 20); }
+.words span { display: block; }
+.words .date { font-size: calc(var(--u) * 30); line-height: calc(var(--u) * 42); }
+.words .title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 500; font-size: calc(var(--u) * 36); line-height: calc(var(--u) * 50); }
+.words .goes { position: absolute; left: calc(var(--u) * 20); right: calc(var(--u) * 20); bottom: calc(var(--u) * 8); overflow: hidden; font-size: calc(var(--u) * 24); line-height: calc(var(--u) * 32); text-decoration: underline; text-overflow: ellipsis; white-space: nowrap; opacity: 0; transition: opacity .15s; }
+.article:hover .thumb, .article:hover .words, .article:focus-visible .thumb, .article:focus-visible .words { box-shadow: inset 0 0 0 calc(var(--u) * 4) #fff; filter: brightness(1.12); }
+.article:hover .goes, .article:focus-visible .goes { opacity: 1; }
+.thumb .badges { top: calc(var(--u) * 8); left: calc(var(--u) * 8); right: calc(var(--u) * 8); }
+.thumb .badge { font-size: calc(var(--u) * 22); line-height: calc(var(--u) * 30); }
+
+#turn { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 54); display: flex; justify-content: center; align-items: baseline; gap: calc(var(--u) * 60); font-size: calc(var(--u) * 38); line-height: 1.3; }
+#count { min-width: calc(var(--u) * 260); text-align: center; }
+#turn button:hover, #turn button:focus-visible, #back:hover, #back:focus-visible { color: #a4c2f9; outline: 0; }
+#turn button:disabled { visibility: hidden; }
+#back { display: none; color: #fff; text-decoration: none; }
+.reading #turn > * { display: none; }
+.reading #turn #back { display: block; }
+
+/* An article on its own */
+.reading #heading { top: calc(var(--u) * 40); font-size: calc(var(--u) * 60); }
+.post { position: absolute; inset: 0; overflow-y: auto; padding: 0 calc((100% - var(--u) * 1248) / 2) calc(var(--u) * 50); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .4) transparent; }
+.post p { margin: 0 0 calc(var(--u) * 20); font-size: calc(var(--u) * 30); line-height: 1.55; color: #ddd; }
+.post .date { text-align: center; color: #a4c2f9; }
+.post img, .post video { display: block; max-width: 100%; max-height: calc(var(--u) * 460); margin: 0 auto calc(var(--u) * 34); border-radius: calc(var(--u) * 14); }
+.post a { color: #a4c2f9; }
+
 /* ------------------------------------------------- error page (404.html) */
 
 /* --e is one pixel of the 1670 x 941 drawing */
@@ -212,6 +256,18 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 	#by { font-size: calc(var(--u) * 30); } #name { font-size: calc(var(--u) * 60); }
 	#text p, #open { font-size: calc(var(--u) * 35); line-height: 1.45; }
 	.copyright { font-size: calc(var(--u) * 30); }
+	#heading { left: calc(var(--u) * 60); right: calc(var(--u) * 60); top: calc(var(--u) * 150); }
+	#news { top: calc(var(--u) * 310); bottom: calc(var(--u) * 260); }
+	.rows { padding-top: 6vh; }
+	.article { width: calc(var(--u) * 980); height: calc(var(--u) * 290); gap: calc(var(--u) * 24); }
+	.thumb { width: calc(var(--u) * 330); }
+	.words .title { font-size: calc(var(--u) * 42); line-height: calc(var(--u) * 56); }
+	.words .date, .words .goes { font-size: calc(var(--u) * 32); line-height: calc(var(--u) * 46); }
+	.thumb .badge { font-size: calc(var(--u) * 28); line-height: calc(var(--u) * 38); }
+	#turn { bottom: calc(var(--u) * 130); font-size: calc(var(--u) * 48); }
+	.reading #heading { top: calc(var(--u) * 150); }
+	.post { padding: 0 calc(var(--u) * 60) calc(var(--u) * 50); }
+	.post p { font-size: calc(var(--u) * 40); }
 	/* The drawing goes under the words */
 	.error { --e: calc(100vw / 860); }
 	#art { bottom: calc(var(--u) * 80); }

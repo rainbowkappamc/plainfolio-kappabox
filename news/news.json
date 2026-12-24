@@ -1,0 +1,7 @@
+[
+	{ "source": "Bluesky", "bluesky": "kappabox.live", "personal": true },
+	{ "source": "X", "feed": "x.json", "personal": true },
+	{ "source": "YouTube", "youtube": "UC-6KTLmvYaFOLJkCfGorj7Q", "personal": true },
+	{ "source": "Shift RPG YouTube", "youtube": "UC-phL2S7SaTF6vTNvl1XFQQ" },
+	{ "source": "Twitch", "twitch": "rainbowkappattv", "name": "RainbowKappa", "personal": true }
+]

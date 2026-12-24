@@ -9,20 +9,26 @@
 <link rel="icon" type="image/x-icon" href="public/asset/images/icon/channels4_profile.ico">
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="sheet">
+<body class="board">
 
 <a id="title_button" class="tag" href="./">Title Screen</a>
 <script>if (location.protocol == "file:") document.getElementById("title_button").href = "index.html";</script>
 
-<main class="page">
-	<h1>News</h1>
-	<div id="news" class="lists" tabindex="0"></div>
-</main>
+<h1 id="heading">NEWS</h1>
+<main id="news"></main>
 
-<div class="bar"><p id="copyright" class="copyright"><a href="https://www.igdb.com/companies/kappabox-live/" target="_blank" rel="noopener">(C) 2016-2027 KappaBox LIVE Relative Modding Group</a></p></div>
+<nav id="turn" aria-label="Pages">
+	<button id="newer" type="button">&lt;&lt; PREV</button>
+	<span id="count" aria-live="polite"></span>
+	<button id="older" type="button">NEXT &gt;&gt;</button>
+	<a id="back" href="news/">&lt;&lt; NEWS</a>
+</nav>
 
-<!-- The news itself is in projects.js, under "news" -->
+<p id="copyright" class="copyright"><a href="https://www.igdb.com/companies/kappabox-live/" target="_blank" rel="noopener">(C) 2016-2027 KappaBox LIVE Relative Modding Group</a></p>
+
+<!-- The articles are in news.json -->
 <script src="projects.js"></script>
+<script src="shared.js"></script>
 <script src="news.js"></script>
 </body>
 </html>
