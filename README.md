@@ -50,14 +50,12 @@
 - CNR Team Members:
   - [Cashspoon](https://www.twitch.tv/Cashspoon)
   - [RainbowKappa](https://www.twitch.tv/RainbowKappaTTV)
-  - [DizmondTV](https://www.twitch.tv/DizmondTV)
   - [SuperMarioBrosFan116](https://www.twitch.tv/SuperMarioBrosFan116)
   - [ScottNoLastName]()
     
 -  KappaBox LIVE Mod Contributors:
    - [RainbowKappa](https://www.twitch.tv/RainbowKappaTTV)
    - [Cashspoon](https://www.twitch.tv/Cashspoon)
-   - [DizmondTV](https://www.twitch.tv/DizmondTV)
    - [SuperMarioBrosFan116](https://www.twitch.tv/SuperMarioBrosFan116)
    - [ScottNoLastName]()
    - [Megazeroex3]()
