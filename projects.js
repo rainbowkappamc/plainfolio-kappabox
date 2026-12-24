@@ -181,7 +181,7 @@ var downloads = {
 // What the error page (404.html) can recommend. It takes the one with a word
 // closest to the address that was typed, or the first one when nothing is close.
 var places = [
-	{ name: "KappaBox.LIVE",             link: "index.html",                       words: ["index", "home", "works", "credits"] },
+	{ name: "KappaBox.LIVE",             link: "./",                               words: ["index", "home", "works", "credits"] },
 	{ name: "News",                      link: "news/",                            words: ["news"] },
 	{ name: "Legal",                     link: "legal/",                           words: ["legal", "copyright", "terms"] },
 	{ name: "Shift RPG",                 link: "public/shiftrpg/",                 words: ["shiftrpg", "shift"] },

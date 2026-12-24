@@ -16,7 +16,8 @@
 <div id="screen"><video id="video" muted playsinline></video></div>
 <div class="shade"></div>
 
-<a id="title_button" class="tag" href="index.html">Main Menu</a>
+<a id="title_button" class="tag" href="./">Main Menu</a>
+<script>if (location.protocol == "file:") document.getElementById("title_button").href = "index.html";</script>
 <div class="corner">
 	<button id="music" class="off" type="button" aria-label="Music on or off"><span id="track"></span><i>&#9834;</i></button>
 </div>

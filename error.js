@@ -31,6 +31,8 @@
 
 	link.textContent = best.name;
 	link.href = best.link;
+	// Opened from a folder, there's no server to find index.html
+	if (location.protocol == "file:" && /\/$/.test(best.link)) link.href += "index.html";
 
 	// The copyright line, as in the rest of the site
 	var parts = /^\[(.+)\]\((.+)\)$/.exec(copyright), a = document.createElement("a");

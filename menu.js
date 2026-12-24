@@ -2,6 +2,11 @@
 // What it shows is all in projects.js.
 
 (function () {
+	// Old links to /index.html show up as just /
+	if (location.protocol != "file:" && /\/index\.html$/.test(location.pathname)) {
+		history.replaceState(null, "", location.pathname.replace(/index\.html$/, "") + location.search + location.hash);
+	}
+
 	var $ = function (id) { return document.getElementById(id); };
 	var title = $("title"), menu = $("menu"), covers = $("covers"), video = $("video"), still = $("still");
 	var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
