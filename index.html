@@ -11,7 +11,8 @@
 <body>
 
 <!-- Title screen: also the loading screen. The logo and characters come in as
-     the menu loads behind it, then it waits for a click or Enter. -->
+     the menu loads behind it, then the buttons take the loading bar's place.
+     What's on it is in projects.js: titleMenu and sections. -->
 <div id="title">
 	<div class="stage">
 		<img id="logo" src="public/asset/images/title/LegacySite_Logo.png" alt="KappaBox.Live">
@@ -19,7 +20,7 @@
 			<div class="track"><i id="fill"></i><span id="percent">0%</span></div>
 			<p>PAGE LOADING...</p>
 		</div>
-		<button id="start" type="button" disabled>Press <b>Enter</b> or click</button>
+		<nav id="title_menu" aria-label="Main"></nav>
 	</div>
 	<p id="copyright" class="copyright"></p>
 </div>

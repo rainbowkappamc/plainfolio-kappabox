@@ -6,6 +6,11 @@
 //   tags    clickable, to show only the projects with the same one
 //   music   which entry of "tracks" to play
 //   link    opened by Enter, or by clicking the cover again
+//   added   year, month, day it was put up, for the NEW badge (optional)
+//   updated the same, for the UPDATED badge (optional)
+//   badges  any others, that stay until you remove them: ["DEMO"] (optional)
+//
+// A cover shows up to three badges.
 
 var MEDIA = "public/asset/";
 
@@ -14,10 +19,27 @@ var tracks = {
 	boat:    { file: "bgm/whistleboatmix.mp3",         name: "I Got Banned From Scott Boat (Whistle Mix) / Scott Boat" },
 	sun:     { file: "bgm/sunworld.mp3",               name: "What a Wonderful World (Cover) / Suncracker0" },
 	kisser:  { file: "bgm/boykisserang_hqmix1.mp3",    name: "Opening Theme / BoyKisserang" },
-	bandy:   { file: "bgm/bandypointsawardsmix.mp3",   name: "Awards Mix / Bandy Points" }
+	bandy:   { file: "bgm/bandypointsawardsmix.mp3",   name: "Awards Mix / Bandy Points" },
+	falling: { file: "bgm/fff.mp3",                    name: "Free Falling Fantasy / Shift RPG" }
 };
 
+// How many days the NEW and UPDATED badges stay on a cover
+var BADGE_DAYS = 14;
+
 var projects = [
+	{
+		title: "Shift RPG",
+		added: [2026, 12, 24],
+		by: "KappaBox LIVE RMGC",
+		tags: ["Original Work"],
+		text: [
+			"Shift RPG: The War Called Growing Up is a JRPG (Japanese Styled Role Playing Game) taking place in the parallel fantasy world of Travesty. Following the adorkable 14 year old Makoto Natsuki as Soul Solstice, he holds a weapon as powerful as any gun or sword, a camera he holds near and dear. Stay tuned for more information on the game!"
+		],
+		cover: "images/works/shiftrpg.png",
+		video: "video/ps2likefogtest.mp4",
+		music: "falling",
+		link: "https://shiftrpg-warcalledgrowingup.com/"
+	},
 	{
 		title: "Trivia Beta64 Party",
 		by: "RainbowKappa, CNR Team",
@@ -155,6 +177,21 @@ var downloads = {
 		teams: ["CNR Team Members", "KappaBox LIVE Mod Contributors"]
 	}
 };
+
+// What the error page (404.html) can recommend. It takes the one with a word
+// closest to the address that was typed, or the first one when nothing is close.
+var places = [
+	{ name: "KappaBox.LIVE",             link: "index.html",                       words: ["index", "home", "works", "credits"] },
+	{ name: "News",                      link: "news/",                            words: ["news"] },
+	{ name: "Legal",                     link: "legal/",                           words: ["legal", "copyright", "terms"] },
+	{ name: "Shift RPG",                 link: "public/shiftrpg/",                 words: ["shiftrpg", "shift"] },
+	{ name: "Trivia Beta64 Party",       link: "public/latest_beta64.html",        words: ["beta64", "trivia", "triviabetaparty"] },
+	{ name: "Scott Boat",                link: "public/latest_scottboat.html",     words: ["scottboat", "scott"] },
+	{ name: "TMP2: The Suncracker0 Mod", link: "public/latest_tmp2sun.html",       words: ["tmp2sun", "tmp2", "suncracker0", "triviasunparty"] },
+	{ name: "BoyKisserang",              link: "public/latest_boykisserang.html",  words: ["boykisserang", "boykisser"] },
+	{ name: "Bandy Points",              link: "public/latest_bandypoints.html",   words: ["bandypoints", "bandy"] },
+	{ name: "Suncracker0 Drawn",         link: "public/latest_sundrawn.html",      words: ["sundrawn"] }
+];
 
 // Bottom left of the title screen and the About page
 var copyright = "[(C) 2016-2027 KappaBox LIVE Relative Modding Group](https://www.igdb.com/companies/kappabox-live/)";
@@ -334,7 +371,7 @@ var credits = [
 	] },
 
 	// {updated} is replaced with what's in updated.txt, {age} with the age today
-	{ title: "About", bottom: copyright, lists: [
+	{ title: "About", bottom: true, lists: [
 		{ title: "RainbowKappa", wide: true, text: [
 			"Hello! I'm a {age} year old person who mods really obscure games.",
 			"Check the main menu for the projects I've done and am potentially working on!"
@@ -351,6 +388,35 @@ var credits = [
 		] }
 	] }
 ];
+
+// The buttons on the title screen, two in a row.
+//
+//   opens   "works" for the main menu, or one of the sections below
+//   link    or an address to go to instead (legal/ is the page in legal/index.html, news/ in news/index.html)
+var titleMenu = [
+	{ name: "WORKS",   opens: "works" },
+	{ name: "LEGAL",   link: "legal/" },
+	{ name: "NEWS",    link: "news/" },
+	{ name: "FEATURE", link: "404.html" }   // for now
+];
+
+// The news page (news/index.html), newest first. Each one can have:
+//
+//   title, date and text (lines of writing; [words](address) makes a link)
+//   image   a picture, from public/asset/ like the covers
+//   video   or a video (with from: the second to start at)
+//   link    makes the title clickable
+//   wide    makes it twice as wide (four normal ones fit across)
+//
+//	{ title: "Something new", date: "1/1/2027", wide: true,
+//	  image: "images/news/something.png", text: ["What happened."] }
+var news = [
+];
+
+// The pages that open inside the menu, like the credits pages further down: a
+// list of pages, each with lists. A list can have everything news can.
+var sections = {
+};
 
 // The characters around the logo on the title screen, in the order they come in.
 //

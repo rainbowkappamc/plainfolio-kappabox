@@ -93,7 +93,6 @@
 		menu.hidden = true;
 		title.hidden = false;
 		title.className = "";
-		$("start").disabled = true;
 		video.pause();
 		loaded = 0;
 		target = 0;
@@ -128,24 +127,26 @@
 
 	function ready() {
 		title.classList.add("ready");
-		$("start").disabled = false;
 	}
 
-	function leaveTitle() {
+	// Opens the menu, or one of the sections.
+	function leaveTitle(name) {
+		if (!onTitle || !title.classList.contains("ready")) return;
 		onTitle = false;
 		menu.inert = false;
-		$("start").disabled = true;
 		title.classList.remove("returning");
 		title.classList.add("leaving");
 		clearTimeout(readyTimer);
 		readyTimer = setTimeout(function () { title.hidden = true; }, calm ? 0 : 1100);
+
+		setBook(name == "works" ? null : sections[name]);
 		menu.hidden = false;
 		show(current);
 		if (creditsOpen) video.pause();
 	}
 
 	// The same move backwards: the white comes down over the menu with the logo.
-	// Everything is loaded already, so it's ready for Enter or a click right away.
+	// Everything is loaded already, so the buttons are there right away.
 	function backToTitle() {
 		onTitle = true;
 		menu.inert = true;
@@ -154,12 +155,30 @@
 		title.className = "ready leaving";
 		void title.offsetWidth;   // starts from the top
 		title.className = "ready returning";
-		$("start").disabled = false;
 		fade(0, 800, function () { song.pause(); });
 		readyTimer = setTimeout(function () { menu.hidden = true; video.pause(); }, calm ? 0 : 1100);
 	}
 
-	function press() { if (title.classList.contains("ready")) leaveTitle(); }
+	titleMenu.forEach(function (option, i) {
+		var button = document.createElement(option.link ? "a" : "button");
+		button.textContent = option.name;
+		button.style.setProperty("--i", i);
+		if (option.link) {
+			button.href = option.link;
+			if (/^https?:/.test(option.link)) { button.target = "_blank"; button.rel = "noopener"; }
+			// Opened from a folder, there's no server to find a page's index.html
+			else if (location.protocol == "file:" && /\/$/.test(option.link)) button.href += "index.html";
+		}
+		else { button.type = "button"; button.onclick = function () { leaveTitle(option.opens); }; }
+		$("title_menu").appendChild(button);
+	});
+
+	// Moves through the buttons with the arrow keys: two in a row
+	function moveFocus(by) {
+		var buttons = $("title_menu").children, i = [].indexOf.call(buttons, document.activeElement) + by;
+		if ([].indexOf.call(buttons, document.activeElement) < 0) i = 0;
+		if (buttons[i]) buttons[i].focus();
+	}
 
 	// Once a project is up, gets the ones on both sides of it ready too.
 	var nearby = [], nearbyTimer;
@@ -183,12 +202,39 @@
 
 	// ------------------------------------------------------------------ menu
 
+	var MOST_BADGES = 3;
+
+	function isRecent(day) {
+		var age = day && Date.now() - new Date(day[0], day[1] - 1, day[2]);
+		return !!day && age >= 0 && age < BADGE_DAYS * 24 * 60 * 60 * 1000;
+	}
+
+	function badgesOf(project) {
+		var badges = [];
+		if (isRecent(project.added)) badges.push("NEW");
+		if (isRecent(project.updated)) badges.push("UPDATED");
+		return badges.concat(project.badges || []).slice(0, MOST_BADGES);
+	}
+
 	projects.forEach(function (project, i) {
 		var cover = document.createElement("button");
 		cover.type = "button";
 		cover.className = "cover";
 		cover.setAttribute("aria-label", project.title);
 		cover.style.backgroundImage = "url(" + MEDIA + project.cover + ")";
+		var badges = badgesOf(project), holder;
+		if (badges.length) {
+			holder = document.createElement("span");
+			holder.className = "badges";
+			badges.forEach(function (name) {
+				var badge = document.createElement("span");
+				badge.className = name == "UPDATED" ? "badge updated" : "badge";
+				badge.textContent = name;
+				holder.appendChild(badge);
+			});
+			cover.appendChild(holder);
+			cover.setAttribute("aria-label", project.title + ", " + badges.join(", ").toLowerCase());
+		}
 		cover.onclick = function () {
 			if (i == current) openProject(); else go(i);
 		};
@@ -327,7 +373,8 @@
 
 	// --------------------------------------------------------------- credits
 
-	var page = 0, pageTimer;
+	// What's open: the credits or one of the sections, and which page of it
+	var book = credits, page = 0, pageTimer;
 
 	// The date in updated.txt. Browsers can't read that file when index.html is
 	// opened straight from a folder, so then it's the date of index.html itself.
@@ -381,6 +428,20 @@
 		return box;
 	}
 
+	function picture(info) {
+		var el = document.createElement(info.video ? "video" : "img");
+		el.className = "picture";
+		if (info.video) {
+			el.muted = el.loop = el.playsInline = true;
+			el.src = videoAddress(info);
+			play(el);
+		} else {
+			el.alt = "";
+			el.src = MEDIA + info.image;
+		}
+		return el;
+	}
+
 	function buildPage(info) {
 		var el = document.createElement("div"), head = document.createElement("h2"), lists = document.createElement("div");
 		el.className = "page";
@@ -390,8 +451,14 @@
 		(info.lists || []).forEach(function (list) {
 			var box = document.createElement("div"), name = document.createElement("h3");
 			box.className = list.wide ? "list wide" : "list";
-			name.textContent = list.title;
+			write(name, list.link ? "[" + list.title + "](" + list.link + ")" : list.title);
+			if (list.image || list.video) box.appendChild(picture(list));
 			box.appendChild(name);
+			if (list.date) {
+				var date = document.createElement("p");
+				date.textContent = list.date;
+				box.appendChild(date);
+			}
 			(list.text || []).forEach(function (text) {
 				var line = document.createElement("p");
 				write(line, text.replace("{updated}", updated).replace("{age}", age()));
@@ -407,11 +474,17 @@
 			});
 			lists.appendChild(box);
 		});
+		if (info.empty && !lists.children.length) {
+			var empty = document.createElement("p");
+			empty.textContent = info.empty;
+			lists.className += " list";
+			lists.appendChild(empty);
+		}
 		el.appendChild(head);
 		if (info.bottom) {
 			var bottom = document.createElement("p");
 			bottom.className = "copyright";
-			write(bottom, info.bottom);
+			write(bottom, copyright);
 			el.appendChild(bottom);
 		}
 		el.appendChild(lists);
@@ -421,14 +494,18 @@
 	// Goes one page left (-1) or right (1). Past the last page comes the first
 	// again, and with a single page it slides around to itself.
 	function turnPage(by) {
+		page = (page + by + book.length) % book.length;
+		slidePage(by);
+	}
+
+	function slidePage(by) {
 		var pages = $("pages"), old, fresh;
 
 		clearTimeout(pageTimer);
 		while (pages.children.length > 1) pages.removeChild(pages.firstChild);
 		old = pages.firstChild;
 
-		page = (page + by + credits.length) % credits.length;
-		fresh = buildPage(credits[page]);
+		fresh = buildPage(book[page]);
 		fresh.classList.add(by > 0 ? "right" : "left");
 		pages.appendChild(fresh);
 		void fresh.offsetWidth;   // starts the slide from outside
@@ -441,23 +518,29 @@
 		clearTimeout(pageTimer);
 		page = 0;
 		$("pages").textContent = "";
-		$("pages").appendChild(buildPage(credits[0]));
+		$("pages").appendChild(buildPage(book[0]));
 	}
 
 	var creditsOpen = false, creditsTimer;
 
 	function toggleCredits() {
+		// From one of the sections, go over to the credits
+		if (creditsOpen && book != credits) {
+			book = credits;
+			page = 0;
+			slidePage(1);
+			markCredits();
+			return;
+		}
 		creditsOpen = !creditsOpen;
+		book = credits;
 		if (creditsOpen) firstPage();
 		clearTimeout(creditsTimer);
 		menu.classList.remove("credits_closing");
 		void menu.offsetWidth;   // always starts from the left
 		menu.classList.toggle("credits_open", creditsOpen);
 		menu.classList.toggle("credits_closing", !creditsOpen);
-		$("credits_button").classList.toggle("on", creditsOpen);
-		$("credits_button").setAttribute("aria-expanded", creditsOpen);
-		$("credits").inert = !creditsOpen;
-		$("info").inert = menu.querySelector(".row").inert = creditsOpen;
+		markCredits();
 
 		if (creditsOpen) {
 			creditsTimer = setTimeout(function () { video.pause(); }, 450);
@@ -465,6 +548,25 @@
 			if (projects[current].video) play(video);
 			creditsTimer = setTimeout(function () { menu.classList.remove("credits_closing"); }, 450);
 		}
+	}
+
+	function markCredits() {
+		var on = creditsOpen && book == credits;
+		$("credits_button").classList.toggle("on", on);
+		$("credits_button").setAttribute("aria-expanded", on);
+		$("credits").inert = !creditsOpen;
+		$("info").inert = menu.querySelector(".row").inert = creditsOpen;
+	}
+
+	// Opens a section, or closes whatever is open (null), while the menu is hidden
+	function setBook(pages) {
+		clearTimeout(creditsTimer);
+		creditsOpen = !!pages;
+		book = pages || credits;
+		if (pages) firstPage();
+		menu.classList.remove("credits_closing");
+		menu.classList.toggle("credits_open", creditsOpen);
+		markCredits();
 	}
 
 	// The next project to the left (-1) or right (1), skipping hidden ones.
@@ -523,9 +625,7 @@
 
 	// -------------------------------------------------------------- controls
 
-	title.onclick = press;
 	write($("copyright"), copyright);
-	$("copyright").onclick = function (e) { e.stopPropagation(); document.activeElement.blur(); };   // the link doesn't open the menu
 	$("title_button").onclick = backToTitle;
 	$("prev").onclick = function () { step(-1); };
 	$("next").onclick = function () { step(1); };
@@ -537,8 +637,12 @@
 	document.addEventListener("keydown", function (e) {
 		if (e.ctrlKey || e.altKey || e.metaKey) return;
 		if (onTitle) {
-			if ($("copyright").contains(document.activeElement)) return;
-			if (e.key == "Enter" || e.key == " ") { e.preventDefault(); if (!e.repeat) press(); }
+			if (e.key == "ArrowLeft") moveFocus(-1);
+			else if (e.key == "ArrowRight") moveFocus(1);
+			else if (e.key == "ArrowUp") moveFocus(-2);
+			else if (e.key == "ArrowDown") moveFocus(2);
+			// With nothing chosen, Enter is the first button
+			else if (e.key == "Enter" && !e.repeat && !title.contains(document.activeElement)) { e.preventDefault(); $("title_menu").children[0].click(); }
 			return;
 		}
 		if (e.key == "ArrowLeft") step(-1);
@@ -548,7 +652,7 @@
 			$("pages").lastChild.lastChild.scrollBy({ top: (e.key == "ArrowUp" ? -1 : 1) * innerHeight * .25, behavior: calm ? "auto" : "smooth" });
 		}
 		else if (e.key == "c" || e.key == "C") toggleCredits();
-		else if (e.key == "Escape" && creditsOpen) toggleCredits();
+		else if (e.key == "Escape" && creditsOpen && book == credits) toggleCredits();
 		else if (e.key == "Escape") backToTitle();
 		else if (e.key == "m" || e.key == "M") toggleMusic();
 		else if (e.key == "Enter" && !creditsOpen && (document.activeElement == document.body || document.activeElement.className.indexOf("cover") == 0) && !e.repeat) { e.preventDefault(); openProject(); }

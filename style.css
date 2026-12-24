@@ -6,6 +6,7 @@
 :root {
 	--u: min(100vw / 1920, 100vh / 1080);
 	--black: #101010;
+	--blue: #96a5d6;   /* the dots on the paper bar */
 	--paper: url(asset/tone.png) 100% 100% / auto calc(var(--u) * 420) no-repeat, url(asset/paper.png) 0 0 / calc(var(--u) * 512);
 	--black-paper: url(asset/paper_black.png) 0 0 / calc(var(--u) * 512);
 }
@@ -21,9 +22,9 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 /* Everything sits on a 1280 x 720 stage in the middle; --s is one of its pixels. */
 #title { --s: min(100vw / 1280, 100vh / 720); position: fixed; z-index: 10; inset: 0; overflow: hidden; color: #000; }
 /* The white paper. Its mask is solid for the top part, then fades out below. */
-#title::before { content: ""; position: absolute; inset: 0; background: url(asset/paper.png) 0 0 / calc(var(--u) * 512) #fff; --edge: linear-gradient(#000 40%, transparent 60%); -webkit-mask: var(--edge) 0 0 / 100% 250% no-repeat; mask: var(--edge) 0 0 / 100% 250% no-repeat; }
-#title.ready { cursor: pointer; }
-.stage { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 1280); height: calc(var(--s) * 720); margin: calc(var(--s) * -360) 0 0 calc(var(--s) * -640); }
+#title::before { content: ""; background: url(asset/paper.png) 0 0 / calc(var(--u) * 512) #fff; }
+#title::before { position: absolute; inset: 0; --edge: linear-gradient(#000 40%, transparent 60%); -webkit-mask: var(--edge) 0 0 / 100% 250% no-repeat; mask: var(--edge) 0 0 / 100% 250% no-repeat; }
+.stage { pointer-events: none; position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 1280); height: calc(var(--s) * 720); margin: calc(var(--s) * -360) 0 0 calc(var(--s) * -640); }
 
 /* menu.js sets the size of the logo from the progress */
 #logo { position: absolute; left: calc(var(--s) * 278); top: calc(var(--s) * 195.5); width: calc(var(--s) * 725); transform: scale(0); filter: drop-shadow(0 0 calc(var(--s) * .7) #777) drop-shadow(0 0 calc(var(--s) * .7) #999); }
@@ -43,10 +44,12 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 #fill { position: absolute; top: 0; bottom: 0; left: calc(var(--s) * -20); width: calc(100% + var(--s) * 40); background: #000; clip-path: polygon(0 0, 100% 0, calc(100% - var(--s) * 17) 100%, 0 100%); transform: translateX(-100%); }
 #percent { position: absolute; right: calc(var(--s) * 11); top: 0; line-height: calc(var(--s) * 41); font-size: calc(var(--s) * 28); color: #fff; mix-blend-mode: difference; }
 
-#start { position: absolute; left: calc(var(--s) * 416); top: calc(var(--s) * 415); width: calc(var(--s) * 457); height: calc(var(--s) * 45); color: #000; font-size: calc(var(--s) * 24); opacity: 0; }
-#start b { display: inline-block; padding: calc(var(--s) * 1) calc(var(--s) * 10); background: #000; border-radius: calc(var(--s) * 7); color: #fff; font-weight: 500; font-size: .85em; }
-.ready #loading { opacity: 0; }
-.ready #start { animation: breathe 2.4s .3s ease-in-out infinite; }
+/* The buttons grow into the loading bar's place */
+#title_menu { position: absolute; left: calc(var(--s) * 420.5); top: calc(var(--s) * 419); width: calc(var(--s) * 448); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--s) * 30) calc(var(--s) * 44); }
+#title_menu > * { display: block; height: calc(var(--s) * 57); border: calc(var(--s) * 2) solid #000; border-radius: calc(var(--s) * 11); background: #fff; color: #000; font: inherit; font-size: calc(var(--s) * 27); line-height: calc(var(--s) * 52); text-align: center; text-decoration: none; visibility: hidden; transform: scale(0); }
+.ready #loading { opacity: 0; transform: scale(.6); transition: opacity .25s, transform .25s; }
+.ready #title_menu > * { visibility: visible; transform: none; pointer-events: auto; transition: transform .45s cubic-bezier(.2, 1.5, .4, 1) calc(.15s + var(--i) * .09s), background .15s; }
+#title_menu > :hover, #title_menu > :focus-visible { background: var(--blue); outline: 0; }
 
 /* Going to the menu: the logo moves up and out, and the white wipes up after it
    with a soft edge, showing the menu that's already running underneath. */
@@ -62,7 +65,6 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 .leaving .stage, .returning .stage { transition: transform 1.1s cubic-bezier(.6, 0, .3, 1); }
 #title.leaving::before { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
 #title.leaving::before, #title.returning::before { transition: -webkit-mask-position 1.1s cubic-bezier(.6, 0, .3, 1), mask-position 1.1s cubic-bezier(.6, 0, .3, 1); }
-@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 
 /* ------------------------------------------------------------------- menu */
 
@@ -116,6 +118,13 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 .cover.away { display: none; }
 .cover.gone { width: 0; margin: 0; opacity: 0; visibility: hidden; }
 .cover.on { width: calc(var(--u) * 404); height: calc(var(--u) * 150); margin-bottom: calc(var(--u) * 10); }
+.cover { position: relative; }
+/* NEW, UPDATED and so on, side by side in the corner; too many go on a second line */
+.badges { position: absolute; top: calc(var(--u) * 3); left: calc(var(--u) * 3); right: calc(var(--u) * 3); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: calc(var(--u) * 3); }
+.badge { padding: 0 calc(var(--u) * 9); border: calc(var(--u) * 2) solid #000; border-radius: calc(var(--u) * 7); background: #fff; color: #000; font-size: calc(var(--u) * 18); line-height: calc(var(--u) * 24); white-space: nowrap; transition: font-size .3s cubic-bezier(.2, .8, .3, 1), line-height .3s cubic-bezier(.2, .8, .3, 1), padding .3s cubic-bezier(.2, .8, .3, 1); }
+.badge.updated { background: var(--blue); }
+.cover.on .badges { top: calc(var(--u) * 5); left: calc(var(--u) * 5); right: calc(var(--u) * 5); gap: calc(var(--u) * 5); }
+.cover.on .badge { padding: 0 calc(var(--u) * 15); border-radius: calc(var(--u) * 11); font-size: calc(var(--u) * 30); line-height: calc(var(--u) * 40); }
 
 .arrow { flex: none; width: calc(var(--u) * 38); height: calc(var(--u) * 74); }
 .arrow::before { content: ""; display: block; width: calc(var(--u) * 26); height: calc(var(--u) * 26); margin-left: calc(var(--u) * 14); border: solid #23263a; border-width: 0 0 calc(var(--u) * 2.5) calc(var(--u) * 2.5); transform: scaleX(.62) rotate(45deg); }
@@ -145,6 +154,7 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 .entry { margin-bottom: calc(var(--u) * 14); }
 .entry .version { color: #e4e4e4; }
 .entry .about { margin-top: calc(var(--u) * 10); font-size: calc(var(--u) * 21); line-height: calc(var(--u) * 31); }
+.picture { display: block; width: 100%; margin-bottom: calc(var(--u) * 12); }
 .list b { color: #e4e4e4; font-weight: 400; }
 
 /* In from the left, out to the right, while the covers drop below the bar */
@@ -170,7 +180,28 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 .download #info > #status { margin-top: calc(var(--u) * 14); }
 #more { color: #a9a9a9; }
 #details { flex: 1; min-height: 0; margin: calc(var(--u) * 20) 0 0; padding: 0 calc(var(--u) * 10) calc(var(--u) * 50) 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .4) transparent; outline: 0; --end: linear-gradient(#000 calc(100% - var(--u) * 50), transparent); -webkit-mask: var(--end); mask: var(--end); }
-.download #copyright { color: #23263a; }
+.download #copyright, .sheet #copyright { color: #23263a; }
+
+/* Pages of their own (legal/ and news/) look like a credits page */
+.sheet #title_button { color: #fff; text-decoration: none; }
+.sheet .page { bottom: calc(var(--u) * 112); }
+.sheet h1 { margin: 0 0 calc(var(--u) * 26); font-weight: 400; font-size: calc(var(--u) * 46); line-height: 1.2; }
+.sheet .lists { outline: 0; }
+.sheet .list p + p { margin-top: calc(var(--u) * 14); }
+
+/* ------------------------------------------------- error page (404.html) */
+
+/* --e is one pixel of the 1670 x 941 drawing */
+.error { --e: min(100vw / 1670, 100vh / 941); background: url(asset/paper.png) 0 0 / calc(var(--u) * 512) #fff; color: #000; }
+#art { position: absolute; right: 0; bottom: 0; width: calc(var(--e) * 1670); mix-blend-mode: multiply; pointer-events: none; }
+.error .tag { border-color: #000; color: #000; text-decoration: none; }
+.error .tag:hover { background: var(--blue); }
+.error main { position: absolute; left: 0; right: calc(var(--e) * 740); top: 50%; transform: translateY(-50%); text-align: center; font-size: calc(var(--e) * 35); line-height: calc(var(--e) * 51); }
+.error h1 { margin: 0 0 calc(var(--e) * 51); font: inherit; }
+.error main p { margin: 0 0 calc(var(--e) * 20); }
+.error main p:last-child { margin: 0; }
+#recommended { color: #0090ff; text-decoration: none; }
+#recommended:hover, #recommended:focus-visible { text-decoration: underline; }
 
 @media (max-aspect-ratio: 1/1) {
 	#by { white-space: normal; }
@@ -181,6 +212,10 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 	#by { font-size: calc(var(--u) * 30); } #name { font-size: calc(var(--u) * 60); }
 	#text p, #open { font-size: calc(var(--u) * 35); line-height: 1.45; }
 	.copyright { font-size: calc(var(--u) * 30); }
+	/* The drawing goes under the words */
+	.error { --e: calc(100vw / 860); }
+	#art { bottom: calc(var(--u) * 80); }
+	.error main { right: 0; top: max(var(--e) * 270, (100vh - var(--u) * 80 - var(--e) * 941) / 2); }
 	#get { font-size: calc(var(--u) * 44); } #status, #more { font-size: calc(var(--u) * 34); line-height: 1.5; }
 	#title_button { top: calc(var(--u) * 72); left: calc(var(--u) * 58); font-size: calc(var(--u) * 32); }
 	.corner, #music { font-size: calc(var(--u) * 32); }
@@ -192,14 +227,14 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 	.list h3 { font-size: calc(var(--u) * 36); } .list p { font-size: calc(var(--u) * 32); line-height: 1.5; }
 	.covers { overflow-x: auto; scrollbar-width: none; padding: calc(var(--u) * 12) calc(var(--u) * 6); margin-bottom: calc(var(--u) * -12); }
 	/* Bigger bar and text, since the stage is small on a phone */
-	#loading, #start { top: calc(var(--s) * 450); left: calc(var(--s) * 240); width: calc(var(--s) * 800); }
+	#loading { top: calc(var(--s) * 450); left: calc(var(--s) * 240); width: calc(var(--s) * 800); }
 	.track { height: calc(var(--s) * 90); border-width: calc(var(--s) * 4); border-radius: calc(var(--s) * 22); }
 	#percent { line-height: calc(var(--s) * 82); font-size: calc(var(--s) * 54); right: calc(var(--s) * 24); }
 	#loading p { font-size: calc(var(--s) * 38); }
-	#start { height: calc(var(--s) * 90); font-size: calc(var(--s) * 52); }
+	#title_menu { top: calc(var(--s) * 450); left: calc(var(--s) * 140); width: calc(var(--s) * 1000); gap: calc(var(--s) * 44); }
+	#title_menu > * { height: calc(var(--s) * 150); border-width: calc(var(--s) * 5); border-radius: calc(var(--s) * 28); font-size: calc(var(--s) * 66); line-height: calc(var(--s) * 138); }
 }
 
 @media (prefers-reduced-motion: reduce) {
 	*, *::before { animation: none !important; transition: none !important; }
-	.ready #start { opacity: 1; }
 }
