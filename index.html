@@ -1,253 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RainbowKappa's Small Portfolio-esque Page</title>
+<meta name="description" content="a place to share what I do on this world wide web of things.">
+<link rel="icon" type="image/x-icon" href="public/asset/images/icon/channels4_profile.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-    <!-- Icon -->
-    <link rel="icon" type="image/x-icon" href="public/asset/images/icon/channels4_profile.ico">
+<!-- Title screen: also the loading screen. The logo and characters come in as
+     the menu loads behind it, then it waits for a click or Enter. -->
+<div id="title">
+	<div class="stage">
+		<img id="logo" src="public/asset/images/title/LegacySite_Logo.png" alt="KappaBox.Live">
+		<div id="loading">
+			<div class="track"><i id="fill"></i><span id="percent">0%</span></div>
+			<p>PAGE LOADING...</p>
+		</div>
+		<button id="start" type="button" disabled>Press <b>Enter</b> or click</button>
+	</div>
+	<p id="copyright" class="copyright"></p>
+</div>
 
-    <!-- Edit meta description for SEO -->
-    <meta
-      name="description"
-      content="a place to share what I do on this world wide web of things."
-    />
-    <!-- Edit title -->
-    <title>RainbowKappa's Small Portfolio-esque Page</title>
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;900&family=Work+Sans:wght@400;800&display=swap"
-      as="style"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
+<!-- Menu -->
+<div id="menu" hidden>
+	<div id="screen">
+		<video id="video" muted playsinline></video>
+		<div id="still"></div>
+	</div>
+	<div class="shade"></div>
 
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;900&family=Work+Sans:wght@400;800&display=swap"
-        rel="stylesheet"
-        type="text/css"
-      />
-    </noscript>
+	<!-- Credits page, slides in from the left and out to the right -->
+	<div id="credits" inert>
+		<div id="pages"></div>
+		<button id="page_prev" class="arrow" type="button" aria-label="Previous credits page"></button>
+		<button id="page_next" class="arrow" type="button" aria-label="Next credits page"></button>
+	</div>
 
-    <!-- Styleshits -->
-    <link rel="stylesheet" href="styles.css" />
-  </head>
+	<button id="title_button" class="tag" type="button">Title Screen</button>
 
-  <body>
-    <!-- Navigation -->
-    <nav>
-      <ul>
-      </ul>
-    </nav>
-    <!-- End of Navigation -->
+	<div class="corner">
+		<button id="music" type="button" aria-label="Music on or off"><span id="track"></span><i>&#9834;</i></button>
+		<button id="credits_button" class="tag" type="button" aria-expanded="false" aria-controls="credits">Credits</button>
+	</div>
 
-    <!-- Home -->
-    <section class="center">
+	<div id="info" aria-live="polite">
+		<p id="by"></p>
+		<h2 id="name"></h2>
+		<div id="text"></div>
+		<a id="open" target="_blank" rel="noopener">Open project page<br><span id="address"></span></a>
+	</div>
 
-    <!-- Start of Project -->
-    <section class="center">
-      <div id="project">
-        <h1>RainbowKappa</h1><br />
-        <!-- project container/ grid -->
-        <p class="user-bio">
-          Hello! I'm a 24 year old person who mods really obscure games. <br />
-          Check below for the projects I've done and are potentially working on! <br /> 
+	<div class="bar"></div>
+	<div class="row">
+		<button id="prev" class="arrow" type="button" aria-label="Previous project"></button>
+		<div id="covers" class="covers"></div>
+		<button id="next" class="arrow" type="button" aria-label="Next project"></button>
+	</div>
+</div>
 
-        <div class="project-container">
-        </div>
-
-        <div id="TriviaBetaParty" class="repository-container more-repo">
-
-        <!-- Trivia Beta64 Party -->
-        <a href="http://triviabetaparty.kappabox.live/"> <img src="public/asset/images/works/triviabetaparty.png" alt="Trivia Beta Party KappaBox Cover"> <br>Trivia Beta64 Party</a><br /> </a>
-        FINAL RELEASE:<a href="https://youtu.be/av9JxhlmNaE?t=3577"> 7/27/2023</a><br /> 
-        <!-- Creators Go here, Typically it would be formally a team name (CNR Team) or just RainbowKappa -->
-	      BY: <a href="https://www.youtube.com/@RainbowKappa">RainbowKappa</a>, <a href="https://www.twitch.tv/cashspoon">CNR Team<br /></a>   
-          <!-- General Description, Typically used in promotional materials of said game -->      
-         <br /> 
-         <blockquote>"It's the first ever Betacon convention, a gaming convention for the famous content creator Beta64! However, the convention turns quickly into a quirky murder game, featuring a number of community members, you'll need to answer community-centric trivia to have a chance of surviving the hands of a new yet oddly familiar host!" </blockquote> <br>
-        
-         <p class="repository-description">
-         <!-- If This Was From A Series or Had Versions Predating It's Final Iteration. List Here as PREVIOUS RELEASES. I.E. Cheese Nips Rescue Games or Trivia Beta Party Versions -->
-          PREVIOUS RELEASE(S):<br />
-          5.0<a href="https://youtu.be/av9JxhlmNaE?t=3575"> - CNR Team Presents: Trivia Beta64 Party</a> (7/27/2023) <br /> </a>
-          4.0<a href="https://youtu.be/xpX7xbFR_xQ?t=3744"> - Beta64's Holiday Special Update</a> (12/22/2022) <br /> </a>
-          3.3<a href="https://youtu.be/t8VGAk7Q4WM?t=2449"> - Big Balls Update</a> (6/30/2022) <br /> </a>
-          2.6<a href="https://youtu.be/0wakhd3KfRo?t=4585"> - December 2021 QOL Update</a> (12/14/2021) <br /> </a>
-          2.1<a href="https://youtu.be/xPwCf7G-4zs?t=6549"> - Christmas 2021</a> (12/1/2021) <br /> </a>
-          1.0<a href="https://youtu.be/xiOI4eGG6k4?t=6438"> - Initial Version</a> (11/17/2021) <br /> </a>
-          <br />
-         A Modification of <a href="https://www.jackboxgames.com/games/trivia-murder-party-2">Jackbox Games' Trivia Murder Party 2</a>  - Inspired by the lore and community of Beta64, featuring overhauled voiceovers, music, trivia, and graphics.
-        <br /></a>
-      <!-- What Kind of Project Is This? -->
-          <Br>
-            Types of Projects:
-      </p>
-      <div class="repository-language-used-container">
-        <a href="https://beta64.tv"><img src="public/asset/images/types/beta64.png" alt="Beta64 Fan Project"> <br>Beta64 Fan Project</a><br /> </a>
-        <a href="https://jackboxgames.com"><img src="public/asset/images/types/jackbox.png" alt="Jackbox Modification"> <br>Jackbox Modification</a><br /> </a>
-        <a href="http://legacy.kappabox.live"><img src="public/asset/images/types/kappabox.png" alt="KappaBox Project"> <br>KappaBox LIVE</a><br /> </a>
-
-      </div>
-          
-        </div>
-        <div id="ScottBoat" class="repository-container more-repo">
-        <!-- Scott Boat -->
-        <a href="http://scottboat.kappabox.live/"> <img src="public/asset/images/works/scottboat.png" alt="Scott Boat KappaBox Cover"> <br>Scott Boat</a><br /> </a>
-        FINAL RELEASE:<a href="https://youtu.be/av9JxhlmNaE?t=3577"> 7/27/2023</a><br /> 
-        <!-- Creators Go here, Typically it would be formally a team name (CNR Team) or just RainbowKappa -->
-	      BY: <a href="https://www.youtube.com/@RainbowKappa">RainbowKappa</a>, <a href="https://www.twitch.tv/cashspoon">CNR Team<br /></a>   
-          <!-- General Description, Typically used in promotional materials of said game -->      
-         <br /> 
-         <blockquote>"Hey All, Scott Here! In this modded version of Joke Boat, you and the crew will perform quick-witted comedy, as your luncheon at a local Bojangles turns into comedic chaos." </blockquote> <br>
-        
-         <p class="repository-description">
-         <!-- If This Was From A Series or Had Versions Predating It's Final Iteration. List Here as PREVIOUS RELEASES. I.E. Cheese Nips Rescue Games or Trivia Beta Party Versions -->
-          PREVIOUS RELEASE(S):<br />
-          2.0<a href="https://youtu.be/av9JxhlmNaE?t=3577"> - Scott Boat V2</a> (7/27/2023) <br /> </a>
-          1.0<a href="https://youtu.be/0wakhd3KfRo?t=7005"> - Initial Version</a> (12/14/2021) <br /> </a>
-
-          <br />
-          A Modification of  <a href="https://www.jackboxgames.com/games/joke-boat">Jackbox Games' Joke Boat </a>for the<a href="https://beta64.tv"> Beta64 </a>Community.<br>
-          Also References The <a href="https://www.youtube.com/c/scottthewoz"> Scott The Woz </a>Community.<br>
-          <!-- What Kind of Project Is This? -->
-          <Br>
-            Types of Projects:
-      </p>
-      <div class="repository-language-used-container">
-        <a href="https://beta64.tv"><img src="public/asset/images/types/beta64.png" alt="Beta64 Fan Project"> <br>Beta64 Fan Project</a><br /> </a>
-        <a href="https://jackboxgames.com"><img src="public/asset/images/types/jackbox.png" alt="Jackbox Modification"> <br>Jackbox Modification</a><br /> </a>
-        <a href="http://legacy.kappabox.live"><img src="public/asset/images/types/kappabox.png" alt="KappaBox Project"> <br>KappaBox LIVE</a><br /> </a>
-
-      </div>
-          
-        </div>
-        <div id="BGOWO" class="repository-container more-repo">
-        <!-- Beta64 goes on Wipeout -->
-        <a href="http://bgowo.kappabox.live/"> <img src="public/asset/images/works/wipeout.png" alt="Beta64 Goes On Wipeout KappaBox Cover"> <br>Beta64 goes on Wipeout</a><br /> </a>
-         PROTOTYPE RELEASE:<a href="https://youtu.be/Qo9c4gJcPrA"> 6/1/2022<br /></a>
-        <!-- Creators Go here, Typically it would be formally a team name (CNR Team) or just RainbowKappa -->
-         BY: <a href="https://www.twitch.tv/cashspoon">CNR Team<br /></a>
-        <!-- General Description, Typically used in promotional materials of said game -->
-         <br /> 
-         <blockquote>"An ordinary dinner party spirals out of control into TV's number one family friendly game show. Oh and a court case." </blockquote> <br>
-        
-         <p class="repository-description">
-         <!-- If This Was From A Series or Had Versions Predating It's Final Iteration. List Here as PREVIOUS RELEASES. I.E. Cheese Nips Rescue Games or Trivia Beta Party Versions -->
-        PREVIOUS RELEASE(S):<br />
-        <a href="https://youtu.be/Qo9c4gJcPrA"> Beta64 goes on Wipeout </a>(6/1/2022)<br /> </a>
-        <a href="https://youtu.be/Km4urrMXjh0?t=6557"> Beta64 goes to Costco </a>(4/1/2021)<br /> </a>
-        <a href="https://www.youtube.com/watch?v=ENEqT--z7b4"> Beta64's Cheese Nips Rescue 2 </a> (12/21/2020)<br /> </a>
-        <a href="https://www.youtube.com/watch?v=edhLa8v8ySY"> Beta64's Cheese Nips Rescue </a> 
-        (5/25/2020)<br /> </a>
-        <br />
-        The Second Prototype for Cheese Nips Rescue 3, The Third and In-Development Entry of A Beta64 Fangame Series For <a href="https://www.playstation.com/en-us/games/dreams/"
-        >Dreams on Playstation 4 and 5 Systems.<br /></a>
-        <br />
-        Also Debuted <b>CNR Team</b> With <a href="https://indreams.me/ConeCapitalist">Cashspoon</a> and <a href="https://indreams.me/rainbowkappattv">RainbowKappa</a>.
-        <br>
-      <!-- What Kind of Project Is This? -->
-      <Br>
-        Types of Projects:
-  </p>
-  <div class="repository-language-used-container">
-    <a href="https://beta64.tv"><img src="public/asset/images/types/beta64.png" alt="Beta64 Fan Project"> <br>Beta64 Fan Project</a><br /> </a>
-    <a href="https://emcot.world/Cheese_Nips_Rescue"><img src="public/asset/images/types/cnr.png" alt="Game In The CNR Series"> <br>Cheese Nips Rescue</a><br /> </a>
-
-      </div>
-    </div>
-    <div id="WiiMusicRiiArranged" class="repository-container more-repo">
-    <!-- Wii Music Rii-Arranged -->
-    <a href="http://wmra.kappabox.live/"> <img src="public/asset/images/works/riiarranged.png" alt="Wii Music: Rii-Arranged KappaBox Cover"> <br>Wii Music: Rii-Arranged</a><br /> </a>
-     1.0 RELEASE:<a href="https://youtu.be/Wlpoy715AEU"> 4/2/2024<br /></a>
-    <!-- Creators Go here, Typically it would be formally a team name (CNR Team) or just RainbowKappa -->
-     BY: <a href="http://wmra.kappabox.live/">Wii Music Rii-Arranged Team<br /></a>
-    <!-- General Description, Typically used in promotional materials of said game -->
-     <br /> 
-     <blockquote>"Wii Music: Rii-Arranged is a Wii Music Modification for the 2008 Wii Game "Wii Music" , This mod adds new songs, new tutes, and new ways to jam out alone or with friends! Wii Music is back and better than it ever was!" </blockquote> <br>
-
-     <p class="repository-description">
-     <!-- If This Was From A Series or Had Versions Predating It's Final Iteration. List Here as PREVIOUS RELEASES. I.E. Cheese Nips Rescue Games or Trivia Beta Party Versions -->
-    PREVIOUS RELEASE(S):<br />
-    <a href="https://youtu.be/Wlpoy715AEU"> Wii Music: Rii-Arranged - 1.0 Release </a>(4/2/2024)<br /> </a>
-    <a href="https://youtu.be/XLxTNzZI7WY?si=eOc8noqBqoD9TTfB"> Wii Music: Rii-Arranged - Beta64 Demo Build</a> (9/2/2022)<br /> </a>
-    <a href="https://youtu.be/vRSo48daZg4?t=2793"> Melodii : A Wii Music Mod - A Beta64 Mod Showcase Build</a> (8/12/2021)<br /> </a>
-    <a href="https://www.youtube.com/watch?v=edhLa8v8ySY"> Melodii : A Wii Music Mod - Demo </a> (5/23/2021)<br /> </a>
-    <br />
-    A Modification of the 2008 Wii Game,<a href="https://en.wikipedia.org/wiki/Wii_Music "> Wii Music</a>,
-    designed to add new content such as music and other miscellaneous additions.<br /></a>
-  <!-- What Kind of Project Is This? -->
-  <Br>
-    Types of Projects:
-</p>
-<div class="repository-language-used-container">
-<a href="https://en.wikipedia.org/wiki/Wii_Music"><img src="public/asset/images/types/wiimusic.png" alt="Beta64 Fan Project"> <br>Wii Music Modification</a><br /> </a>
-
-  </div>
-            
-          </div> 
-        <!-- Likely Not Ideal Way To Space Sections -->
-        <br />
-        <br />
-        <br />
-        <br />
-        <br />
-        <br />      
-              <!-- Background Music -->
-              <div id="BGM" class="repository-container more-repo">
-                Background Music <br>
-                <br>
-                Luigi's Mansion Zone - <a href="http://triviabeta64party.kappabox.live/">Trivia Beta64 Party<br></a>
-                <a href="">SuperMarioBrosFan116</a> <br /> 
-                <br /> 
-                <br />        
-                <audio src="public/asset/bgm/LuigiMansionZone.mp3" autoplay controls loop>
-                  Error: Unfortunately Your Web Browser Does Not Support Audio Playback!
-                  </audio>
-                  <br /> 
-              </div>
-              <!-- Background Video -->
-              <div class="repository-container more-repo">
-                Background Video <br>
-                <br>
-                </a>Trivia Beta Party | V5 Release Trailer + Download - <a href="https://triviabetaparty.kappabox.live/">Trivia Beta64 Party<br></a>
-                <a href="https://www.youtube.com/@RainbowKappa">RainbowKappa</a>                <br /> 
-                </html>
-                <video id="background-video" autoplay muted loop>
-                  <source src="public/asset/video/triviabetapartyv5.mp4" type="video/mp4">
-                </video>
-                  <br /> 
-              </div>
-              <!-- Background Video -->
-               <br>
-              <!--Misc Site Info For My Reference -->
-              <!--Whenever Pushing A Update, Update The Ver To Current Date -->
-              Site Ver. 3/19/2025 <BR>
-              <a href="http://kappabox.live/">KappaBox.LIVE<br></a>
-              <br>              
-              <!--CNR Team (Main Team , Not Assistants) For Reference -->
-              <a href="#BGOWO">CNR Team Members</a>: Cashspoon, RainbowKappa, SuperMarioBrosFan116, ScottNoLastName <br><br>
-              <!--Contributors During The Development of Trivia Beta Party (and/or Scott Boat) -->
-              <a href="#TriviaBetaParty">KappaBox LIVE Mod Contributors</a>: RainbowKappa, Cashspoon, SuperMarioBrosFan116, ScottNoLastName, Megazeroex3, Memeguuy, Chips McGee, JJDB210, HexenHell, Drago2143 <br><br>
-              <!--Wii Music Modding Team for Melodii/Wii Music Rii-Arranged -->
-              <a href="#WiiMusicRiiArranged">Wii Music Rii-Arranged Team</a>: CheckerTheJester, RainbowKappa, Benjamin Halko, Kozakura, LibraGames, Gavin Krolczyk <br><br>
-              <!-- To Projects End-->
-      </div>
-    </section>
-    <!-- End of Project -->
-    <!-- <h1 id="fin" style="
-        font-family: 'Work Sans', sans-serif;
-        font-size: 20px;
-        margin: 100vh 0 50vh 0;
-      ">
-      <i>~ fin ~</i>
-    </h1> -->
-    <!-- remove if you want to remove hover effect -->
-    <script type="module" src="./script/event-effect.js"></script>
-  </body>
-
-
+<script src="projects.js"></script>
+<script src="menu.js"></script>
+</body>
+</html>

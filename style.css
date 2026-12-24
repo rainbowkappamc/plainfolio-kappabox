@@ -1,0 +1,205 @@
+@font-face { font-family: "Text"; src: url(asset/text.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Text"; src: url(asset/text-medium.woff2) format("woff2"); font-weight: 500; }
+
+/* Everything is measured on a 1920 x 1080 screen. --u is one of those pixels,
+   so the whole menu grows and shrinks with the window. */
+:root {
+	--u: min(100vw / 1920, 100vh / 1080);
+	--black: #101010;
+	--paper: url(asset/tone.png) 100% 100% / auto calc(var(--u) * 420) no-repeat, url(asset/paper.png) 0 0 / calc(var(--u) * 512);
+	--black-paper: url(asset/paper_black.png) 0 0 / calc(var(--u) * 512);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--black-paper); color: #fff; font-family: "Text", Arial, sans-serif; }
+button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: calc(var(--u) * 3) solid #fff; outline-offset: calc(var(--u) * 3); }
+
+/* ------------------------------------------------------------ title screen */
+
+/* Everything sits on a 1280 x 720 stage in the middle; --s is one of its pixels. */
+#title { --s: min(100vw / 1280, 100vh / 720); position: fixed; z-index: 10; inset: 0; overflow: hidden; color: #000; }
+/* The white paper. Its mask is solid for the top part, then fades out below. */
+#title::before { content: ""; position: absolute; inset: 0; background: url(asset/paper.png) 0 0 / calc(var(--u) * 512) #fff; --edge: linear-gradient(#000 40%, transparent 60%); -webkit-mask: var(--edge) 0 0 / 100% 250% no-repeat; mask: var(--edge) 0 0 / 100% 250% no-repeat; }
+#title.ready { cursor: pointer; }
+.stage { position: absolute; left: 50%; top: 50%; width: calc(var(--s) * 1280); height: calc(var(--s) * 720); margin: calc(var(--s) * -360) 0 0 calc(var(--s) * -640); }
+
+/* menu.js sets the size of the logo from the progress */
+#logo { position: absolute; left: calc(var(--s) * 278); top: calc(var(--s) * 195.5); width: calc(var(--s) * 725); transform: scale(0); filter: drop-shadow(0 0 calc(var(--s) * .7) #777) drop-shadow(0 0 calc(var(--s) * .7) #999); }
+
+/* Each character waits outside the screen until its turn */
+.character { position: absolute; transition: transform .9s cubic-bezier(.2, .8, .3, 1); }
+.character img { display: block; width: 100%; }
+.character.left { transform: translateX(-110vw); }
+.character.right { transform: translateX(110vw); }
+.character.top { transform: translateY(-110vh); }
+.character.bottom { transform: translateY(110vh); }
+.character.in { transform: none; }
+
+#loading { position: absolute; left: calc(var(--s) * 416); top: calc(var(--s) * 415); width: calc(var(--s) * 457); text-align: center; transition: opacity .3s; }
+#loading p { margin: calc(var(--s) * 6) 0 0; font-size: calc(var(--s) * 15); }
+.track { position: relative; height: calc(var(--s) * 45); box-sizing: border-box; border: calc(var(--s) * 2) solid #000; border-radius: calc(var(--s) * 11); background: #fff; overflow: hidden; }
+#fill { position: absolute; top: 0; bottom: 0; left: calc(var(--s) * -20); width: calc(100% + var(--s) * 40); background: #000; clip-path: polygon(0 0, 100% 0, calc(100% - var(--s) * 17) 100%, 0 100%); transform: translateX(-100%); }
+#percent { position: absolute; right: calc(var(--s) * 11); top: 0; line-height: calc(var(--s) * 41); font-size: calc(var(--s) * 28); color: #fff; mix-blend-mode: difference; }
+
+#start { position: absolute; left: calc(var(--s) * 416); top: calc(var(--s) * 415); width: calc(var(--s) * 457); height: calc(var(--s) * 45); color: #000; font-size: calc(var(--s) * 24); opacity: 0; }
+#start b { display: inline-block; padding: calc(var(--s) * 1) calc(var(--s) * 10); background: #000; border-radius: calc(var(--s) * 7); color: #fff; font-weight: 500; font-size: .85em; }
+.ready #loading { opacity: 0; }
+.ready #start { animation: breathe 2.4s .3s ease-in-out infinite; }
+
+/* Going to the menu: the logo moves up and out, and the white wipes up after it
+   with a soft edge, showing the menu that's already running underneath. */
+#title.leaving { pointer-events: none; }
+.copyright { margin: 0; font-size: calc(var(--u) * 21); }
+.copyright a { color: inherit; text-decoration: none; }
+.copyright a:hover { text-decoration: underline; }
+#copyright { position: absolute; left: calc(var(--u) * 30); bottom: calc(var(--u) * 24); }
+.page .copyright { order: 1; padding: calc(var(--u) * 10) 0 calc(var(--u) * 24); color: #a9a9a9; }
+.leaving #copyright { transform: translateY(-100vh); }
+.leaving #copyright, .returning #copyright { transition: transform 1.1s cubic-bezier(.6, 0, .3, 1); }
+.leaving .stage { transform: translateY(-100vh); }
+.leaving .stage, .returning .stage { transition: transform 1.1s cubic-bezier(.6, 0, .3, 1); }
+#title.leaving::before { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+#title.leaving::before, #title.returning::before { transition: -webkit-mask-position 1.1s cubic-bezier(.6, 0, .3, 1), mask-position 1.1s cubic-bezier(.6, 0, .3, 1); }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ------------------------------------------------------------------- menu */
+
+#menu { position: fixed; inset: 0; }
+#screen { position: absolute; top: 0; right: 0; bottom: calc(var(--u) * 112); left: calc(var(--u) * 560); overflow: hidden; }
+#screen video, #still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Projects without a video slowly pan over their cover art */
+#still { background-size: auto 118%; animation: pan 26s ease-in-out infinite alternate; }
+@keyframes pan { from { background-position: 32% 50%; } to { background-position: 68% 50%; } }
+
+.shade { position: absolute; inset: 0; pointer-events: none; background: var(--black-paper); --fade: linear-gradient(90deg, #000 calc(var(--u) * 690), rgba(0, 0, 0, .55) calc(var(--u) * 800), transparent calc(var(--u) * 950)); -webkit-mask: var(--fade); mask: var(--fade); }
+
+#info { position: absolute; left: calc(var(--u) * 80); top: calc(var(--u) * 84); width: calc(var(--u) * 610); }
+#by { margin: 0; white-space: nowrap; font-size: calc(var(--u) * 24); line-height: 1.4; color: #e4e4e4; }
+/* A tag filters the row while it is lit */
+.tag { margin: 0 calc(var(--u) * 8) 0 calc(var(--u) * 2); padding: 0 calc(var(--u) * 12); border: calc(var(--u) * 2) solid #fff; border-radius: 99px; color: #fff; white-space: nowrap; transition: background .15s, color .15s; }
+.tag:hover { background: rgba(255, 255, 255, .2); }
+.tag.on { background: #fff; color: var(--black); }
+#name { margin: calc(var(--u) * 12) 0 calc(var(--u) * 16); font-weight: 400; font-size: calc(var(--u) * 46); line-height: 1.2; }
+#text p { margin: 0; color: #a9a9a9; font-size: calc(var(--u) * 25); line-height: calc(var(--u) * 40.5); }
+#open { display: inline-block; margin-top: calc(var(--u) * 14); color: #fff; font-size: calc(var(--u) * 25); line-height: calc(var(--u) * 40.5); text-decoration: none; }
+#open:hover { text-decoration: underline; }
+
+/* Text and picture cut to black, wait for the covers, then fade back in */
+#info, #screen, #still { transition: opacity .32s; }
+.switching #info, .switching #screen { opacity: 0; transition: opacity .1s; }
+
+#title_button { position: absolute; z-index: 3; top: calc(var(--u) * 26); left: calc(var(--u) * 78); font-size: calc(var(--u) * 24); }
+.corner { position: absolute; z-index: 3; top: calc(var(--u) * 22); right: calc(var(--u) * 30); display: flex; flex-direction: column; align-items: flex-end; font-size: calc(var(--u) * 24); }
+#credits_button { margin: calc(var(--u) * 8) 0 0; font-size: .92em; line-height: 1.45; }
+#music { display: flex; font-size: calc(var(--u) * 24); line-height: 1.5; text-shadow: 0 0 calc(var(--u) * 8) rgba(0, 0, 0, .7); }
+#music i { margin-left: calc(var(--u) * 12); font-style: normal; }
+/* The song name shows for a moment, then wipes away to the right */
+#track { white-space: nowrap; -webkit-mask: linear-gradient(90deg, transparent 45%, #000 55%) 100% 0 / 220% 100%; mask: linear-gradient(90deg, transparent 45%, #000 55%) 100% 0 / 220% 100%; }
+#track.wipe { animation: wipe 7s linear forwards; }
+@keyframes wipe { 0% { opacity: 0; -webkit-mask-position: 100% 0; mask-position: 100% 0; } 5%, 72% { opacity: 1; -webkit-mask-position: 100% 0; mask-position: 100% 0; } 100% { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+#music:hover #track { animation: none; }
+#music.off { opacity: .55; }
+#music.off i { text-decoration: line-through; }
+
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 112); background: var(--paper); box-shadow: inset 0 calc(var(--u) * 3) 0 #fff, 0 calc(var(--u) * -2) calc(var(--u) * 10) rgba(0, 0, 0, .45); }
+.row { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 30); display: flex; justify-content: center; align-items: flex-end; }
+.covers { display: flex; align-items: flex-end; }
+/* The page of covers that is sliding out */
+.covers.leaving { position: absolute; bottom: 0; pointer-events: none; }
+
+/* The cover files have dark strips on both sides; this shows only the art. */
+.cover { flex: none; margin: 0 calc(var(--u) * 2.5); width: calc(var(--u) * 232); height: calc(var(--u) * 86); background-size: 125% auto; background-position: 50% 50%; border-radius: calc(var(--u) * 3);
+	box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 7) rgba(40, 50, 90, .4), inset 0 0 0 calc(var(--u) * 1.5) rgba(255, 255, 255, .28);
+	transition: width .3s cubic-bezier(.2, .8, .3, 1), height .3s cubic-bezier(.2, .8, .3, 1), margin .3s cubic-bezier(.2, .8, .3, 1), opacity .2s, visibility .3s; }
+.cover.away { display: none; }
+.cover.gone { width: 0; margin: 0; opacity: 0; visibility: hidden; }
+.cover.on { width: calc(var(--u) * 404); height: calc(var(--u) * 150); margin-bottom: calc(var(--u) * 10); }
+
+.arrow { flex: none; width: calc(var(--u) * 38); height: calc(var(--u) * 74); }
+.arrow::before { content: ""; display: block; width: calc(var(--u) * 26); height: calc(var(--u) * 26); margin-left: calc(var(--u) * 14); border: solid #23263a; border-width: 0 0 calc(var(--u) * 2.5) calc(var(--u) * 2.5); transform: scaleX(.62) rotate(45deg); }
+#page_prev, #page_next { position: absolute; top: 50%; margin-top: calc(var(--u) * -37); }
+#page_prev { left: calc(var(--u) * 14); }
+#page_next { right: calc(var(--u) * 14); }
+#page_prev::before, #page_next::before { border-color: #fff; }
+#next::before, #page_next::before { margin-left: calc(var(--u) * -2); transform: scaleX(-.62) rotate(45deg); }
+.arrow:disabled { opacity: .25; cursor: default; }
+#prev:active::before, #page_prev:active::before { translate: calc(var(--u) * -6) 0; }
+#next:active::before, #page_next:active::before { translate: calc(var(--u) * 6) 0; }
+
+/* ----------------------------------------------------------------- credits */
+
+#credits { position: absolute; z-index: 2; inset: 0 0 calc(var(--u) * 112) 0; overflow: hidden; background: var(--black-paper); transform: translateX(-100%); visibility: hidden; }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; box-sizing: border-box; padding: calc(var(--u) * 84) calc(var(--u) * 80) 0; transition: transform .45s cubic-bezier(.2, .8, .3, 1); }
+.page.left { transform: translateX(-100%); }
+.page.right { transform: translateX(100%); }
+#credits h2 { margin: 0 0 calc(var(--u) * 26); font-weight: 400; font-size: calc(var(--u) * 46); line-height: 1.2; }
+/* Only the lists scroll, so the heading and the corner buttons stay clear */
+.lists { flex: 1; min-height: 0; overflow-y: auto; align-content: start; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .4) transparent; padding-bottom: calc(var(--u) * 50); --end: linear-gradient(#000 calc(100% - var(--u) * 50), transparent); -webkit-mask: var(--end); mask: var(--end); display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 30) calc(var(--u) * 50); }
+.list.wide { grid-column: span 2; }
+.list h3 { margin: 0 0 calc(var(--u) * 8); font-weight: 500; font-size: calc(var(--u) * 26); line-height: 1.4; }
+.list p { margin: 0; color: #a9a9a9; font-size: calc(var(--u) * 24); line-height: calc(var(--u) * 36); }
+.list a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .3); }
+.list a:hover { color: #fff; border-color: #fff; }
+.entry { margin-bottom: calc(var(--u) * 14); }
+.entry .version { color: #e4e4e4; }
+.entry .about { margin-top: calc(var(--u) * 10); font-size: calc(var(--u) * 21); line-height: calc(var(--u) * 31); }
+.list b { color: #e4e4e4; font-weight: 400; }
+
+/* In from the left, out to the right, while the covers drop below the bar */
+.credits_open #credits { transform: none; visibility: visible; transition: transform .45s cubic-bezier(.2, .8, .3, 1); }
+.credits_closing #credits { transform: translateX(100%); visibility: visible; transition: transform .45s cubic-bezier(.6, 0, .7, .3); }
+.row { transition: transform .4s cubic-bezier(.2, .8, .3, 1); }
+.credits_open .row { transform: translateY(calc(var(--u) * 220)); }
+
+/* ------------------------------------------------------- phones held upright */
+
+/* --------------------------------------------- download pages (download.js) */
+
+.download #info { bottom: calc(var(--u) * 112); display: flex; flex-direction: column; }
+.download #info p { flex: none; }
+.download a { color: inherit; }
+.download #by a, #more a, .download #title_button { text-decoration: none; }
+.download #by a, #more a { border-bottom: 1px solid rgba(255, 255, 255, .3); }
+.download #by a:hover, #more a:hover { border-color: #fff; }
+#get { display: inline-block; margin: 0; padding: calc(var(--u) * 4) calc(var(--u) * 34); font-size: calc(var(--u) * 32); text-decoration: none; }
+#get:hover { background: #fff; color: var(--black); }
+.download #info > p { margin: 0; }
+#status, #more { font-size: calc(var(--u) * 24); line-height: calc(var(--u) * 36); }
+.download #info > #status { margin-top: calc(var(--u) * 14); }
+#more { color: #a9a9a9; }
+#details { flex: 1; min-height: 0; margin: calc(var(--u) * 20) 0 0; padding: 0 calc(var(--u) * 10) calc(var(--u) * 50) 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .4) transparent; outline: 0; --end: linear-gradient(#000 calc(100% - var(--u) * 50), transparent); -webkit-mask: var(--end); mask: var(--end); }
+.download #copyright { color: #23263a; }
+
+@media (max-aspect-ratio: 1/1) {
+	#by { white-space: normal; }
+	:root { --u: calc(100vw / 1080); }
+	#screen { left: 0; bottom: auto; height: 38vh; }
+	.shade { --fade: linear-gradient(transparent 26vh, #000 38vh); }
+	#info { left: calc(var(--u) * 60); right: calc(var(--u) * 60); top: 37vh; width: auto; font-size: 1em; }
+	#by { font-size: calc(var(--u) * 30); } #name { font-size: calc(var(--u) * 60); }
+	#text p, #open { font-size: calc(var(--u) * 35); line-height: 1.45; }
+	.copyright { font-size: calc(var(--u) * 30); }
+	#get { font-size: calc(var(--u) * 44); } #status, #more { font-size: calc(var(--u) * 34); line-height: 1.5; }
+	#title_button { top: calc(var(--u) * 72); left: calc(var(--u) * 58); font-size: calc(var(--u) * 32); }
+	.corner, #music { font-size: calc(var(--u) * 32); }
+	.page { padding: calc(var(--u) * 130) calc(var(--u) * 60) 0; }
+	.entry .about { font-size: calc(var(--u) * 30); line-height: 1.5; }
+	.lists { grid-template-columns: 1fr 1fr; }
+	.list, .list.wide { grid-column: auto; }
+	.list.wide { grid-column: span 2; }
+	.list h3 { font-size: calc(var(--u) * 36); } .list p { font-size: calc(var(--u) * 32); line-height: 1.5; }
+	.covers { overflow-x: auto; scrollbar-width: none; padding: calc(var(--u) * 12) calc(var(--u) * 6); margin-bottom: calc(var(--u) * -12); }
+	/* Bigger bar and text, since the stage is small on a phone */
+	#loading, #start { top: calc(var(--s) * 450); left: calc(var(--s) * 240); width: calc(var(--s) * 800); }
+	.track { height: calc(var(--s) * 90); border-width: calc(var(--s) * 4); border-radius: calc(var(--s) * 22); }
+	#percent { line-height: calc(var(--s) * 82); font-size: calc(var(--s) * 54); right: calc(var(--s) * 24); }
+	#loading p { font-size: calc(var(--s) * 38); }
+	#start { height: calc(var(--s) * 90); font-size: calc(var(--s) * 52); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before { animation: none !important; transition: none !important; }
+	.ready #start { opacity: 1; }
+}
