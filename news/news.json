@@ -1,4 +1,31 @@
 [
+	{
+		"id": "x-2136704002603524118",
+		"title": "Imagine posting this as soon as it turned over to the 26th, couldn't be me",
+		"added": [2026, 12, 26],
+		"time": 1798264906918,
+		"source": "Shift RPG X",
+		"image": "img/pollyanna_dog_christmas.gif",
+		"link": "https://x.com/ShiftRPG_WCGU/status/2136704002603524118"
+	},
+	{
+		"id": "yt-ekH4LoeCl68",
+		"title": "Emily's trying to get my attention again...",
+		"added": [2026, 12, 25],
+		"time": 1798245326000,
+		"source": "Shift RPG YouTube",
+		"image": "img/emily_attention_red.jpg",
+		"link": "https://www.youtube.com/shorts/ekH4LoeCl68"
+	},
+	{
+		"id": "tt-7723401475124104478",
+		"title": "Emily's trying to get my attention again...",
+		"added": [2026, 12, 25],
+		"time": 1798244536000,
+		"source": "Shift RPG TikTok",
+		"image": "img/emily_attention_green.jpg",
+		"link": "https://www.tiktok.com/@shiftrpg/video/7723401475124104478"
+	},
 	{ "source": "Bluesky", "bluesky": "kappabox.live", "personal": true },
 	{ "source": "X", "feed": "x.json", "personal": true },
 	{ "source": "YouTube", "youtube": "UC-6KTLmvYaFOLJkCfGorj7Q", "personal": true },
